@@ -10,14 +10,19 @@ services:
       - pomerium-data:/data
 
   augury-pm:
+    container_name: augury-pm
     image: clutchlabs/augury-pm:latest
+    expose:
+      - 8080
     restart: unless-stopped
     # No "ports:" on purpose. Reach it only through Pomerium.
     volumes:
       - ./pomerium:/pomerium
     environment:
-      CONFIG_PATH: /pomerium/config.yaml
       KEEP_BACKUPS: "20"
+      SCRIPT_NAME: /augury-pm
+      FORWARDED_ALLOW_IPS: "*"
+      CONFIG_PATH: /pomerium/config.yaml
 
 volumes:
   pomerium-data:

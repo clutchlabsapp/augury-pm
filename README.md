@@ -6,8 +6,7 @@ to set up authentication in Pomerium before trying to use Augury.
 
 ## Setup
 
-1. Put this folder next to your compose file as `augury-pm/`, and your
-   Pomerium `config.yaml` inside a folder called `pomerium/`.
+1. Create an initial `config.yaml` for Pomerium inside a folder called `pomerium/` with authentication settings.
 2. Use the included `docker-compose.yml` (or copy the `augury-pm` service
    into yours).
 3. Add a route for the editor itself to `config.yaml` by hand, limited to
@@ -15,8 +14,11 @@ to set up authentication in Pomerium before trying to use Augury.
 
    ```yaml
    routes:
-     - from: https://routes.example.com
+     - name: augury-pm
+       from: https://routes.example.com
        to: http://augury-pm:8080
+       prefix: /augury-pm
+       preserve_host_header: true
        policy:
          allow:
            or:
@@ -24,7 +26,7 @@ to set up authentication in Pomerium before trying to use Augury.
                  is: you@example.com
    ```
 
-4. `docker compose up -d --build`, then open https://routes.example.com.
+4. `docker compose up -d`, then open https://routes.example.com/augury-pm.
 
 ## Important
 
