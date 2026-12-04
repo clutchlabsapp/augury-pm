@@ -4,6 +4,8 @@ A small web page for adding, editing, reordering and deleting the `routes:`
 in a Pomerium Core `config.yaml`. Nothing else in the file is touched. Be sure
 to set up authentication in Pomerium before trying to use Augury.
 
+![Screenshot of Augury](screenshot.webp)
+
 ## Setup
 
 1. Create an initial `config.yaml` for Pomerium inside a folder called `pomerium/` with authentication settings.
