@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block body %}
+<h2>{{ 'Add route' if i is none else 'Edit route #' ~ (i + 1) }}</h2>
+{% for e in errors %}<div class="flash error">{{ e }}</div>{% endfor %}
+<form method="post">
+  <input type="hidden" name="token" value="{{ token }}">
+  <input type="hidden" name="h" value="{{ h }}">
+
+  <label>From <span class="hint">— the public address people use</span></label>
+  <input type="text" name="from" value="{{ form['from'] }}" placeholder="https://windmill.example.com" required>
+
+  <label>To <span class="hint">— where Pomerium sends the traffic; one per line</span></label>
+  <textarea name="to" style="min-height:70px" placeholder="http://windmill:8000">{{ form.to }}</textarea>
+
+  <label>Policy <span class="hint">— who is allowed in (YAML)</span></label>
+  <textarea name="policy" placeholder="allow:
+  or:
+    - domain:
+        is: example.org">{{ form.policy }}</textarea>
+
+  <label>Other settings <span class="hint">— any other route options (YAML)</span></label>
+  <textarea name="extra" placeholder="prefix: /api/mcp
+allow_websockets: true
+pass_identity_headers: true
+mcp:
+  server: {}">{{ form.extra }}</textarea>
+
+  <p style="margin-top:20px">
+    <button class="btn primary">Save</button>
+    <a class="btn" href="{{ url_for('index') }}">Cancel</a>
+  </p>
+</form>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block body %}
+{% if load_error %}
+  <div class="flash error">Could not read the config file: {{ load_error }}</div>
+{% else %}
+<div class="toolbar">
+  <span class="muted">{{ routes|length }} route{{ '' if routes|length == 1 else 's' }} — checked top to bottom; the first match wins.</span>
+  <a class="btn primary" href="{{ url_for('edit') }}">+ Add route</a>
+</div>
+<table>
+  <thead><tr><th>#</th><th>From</th><th>To</th><th>Policy &amp; settings</th><th></th></tr></thead>
+  <tbody>
+  {% for r in routes %}
+    <tr>
+      <td class="muted">{{ r.i + 1 }}</td>
+      <td class="mono">{{ r['from'] }}</td>
+      <td class="mono">{{ r.to | replace('\n', ', ') }}</td>
+      <td>
+        {% if r.policy %}<details><summary>policy</summary><pre>{{ r.policy }}</pre></details>{% else %}<span class="muted">no policy</span>{% endif %}
+        {% if r.extra %}<details><summary>other settings</summary><pre>{{ r.extra }}</pre></details>{% endif %}
+      </td>
+      <td class="actions">
+        <a class="btn small" href="{{ url_for('edit', i=r.i) }}">Edit</a>
+        <form method="post" action="{{ url_for('move', i=r.i, direction='up') }}">
+          <input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="h" value="{{ h }}">
+          <button class="btn small" {{ 'disabled' if loop.first }} title="Move up">↑</button>
+        </form>
+        <form method="post" action="{{ url_for('move', i=r.i, direction='down') }}">
+          <input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="h" value="{{ h }}">
+          <button class="btn small" {{ 'disabled' if loop.last }} title="Move down">↓</button>
+        </form>
+        <form method="post" action="{{ url_for('delete', i=r.i) }}" onsubmit="return confirm('Delete route {{ r['from'] }}?')">
+          <input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="h" value="{{ h }}">
+          <button class="btn small danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">No routes yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

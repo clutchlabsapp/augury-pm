@@ -1,0 +1,23 @@
+services:
+  pomerium:
+    image: pomerium/pomerium:latest
+    restart: unless-stopped
+    ports:
+      - "443:443"
+    volumes:
+      # Share the whole folder, not just the file (see README).
+      - ./pomerium:/pomerium:ro
+      - pomerium-data:/data
+
+  route-editor:
+    build: ./route-editor
+    restart: unless-stopped
+    # No "ports:" on purpose. Reach it only through Pomerium.
+    volumes:
+      - ./pomerium:/pomerium
+    environment:
+      CONFIG_PATH: /pomerium/config.yaml
+      KEEP_BACKUPS: "20"
+
+volumes:
+  pomerium-data:

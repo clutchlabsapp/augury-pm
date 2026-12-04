@@ -1,2 +1,46 @@
-# augury-pm
-Augury for Pomerium, a simple route editor for Pomerium Core
+# Pomerium route editor
+
+A small web page for adding, editing, reordering and deleting the `routes:`
+in a Pomerium Core `config.yaml`. Nothing else in the file is touched.
+
+## Setup
+
+1. Put this folder next to your compose file as `route-editor/`, and your
+   Pomerium `config.yaml` inside a folder called `pomerium/`.
+2. Use the included `docker-compose.yml` (or copy the `route-editor` service
+   into yours).
+3. Add a route for the editor itself to `config.yaml` by hand, limited to
+   admins, for example:
+
+   ```yaml
+   routes:
+     - from: https://routes.example.com
+       to: http://route-editor:8080
+       policy:
+         allow:
+           or:
+             - email:
+                 is: you@example.com
+   ```
+
+4. `docker compose up -d --build`, then open https://routes.example.com.
+
+## Important
+
+- **Share the folder, not the single file.** Both containers must mount the
+  folder that holds `config.yaml`. The editor saves by writing a new file and
+  swapping it in, which doesn't work when only the single file is shared.
+- **Don't give the editor a public port.** Anyone who can reach it can change
+  your routes. Keep it reachable only through Pomerium with an admin-only policy.
+- If you break or delete the editor's own route, fix it by hand in `config.yaml`.
+- Pomerium picks up changes to its config file on its own. If a change doesn't
+  take effect, restart the Pomerium container.
+
+## Behavior
+
+- Each save keeps a copy of the previous file in `pomerium/backups/`
+  (last 20, change with `KEEP_BACKUPS`).
+- If the file was changed by someone else (or by hand) after you opened the
+  page, the save is refused so nothing is overwritten.
+- Comments inside the routes you edit may be lost; comments elsewhere in the
+  file are kept.

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomerium routes</title>
+<style>
+  :root { --fg:#1d2330; --muted:#667085; --line:#e4e7ec; --bg:#f7f8fa; --accent:#3b5bdb; --bad:#c92a2a; --good:#2b8a3e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color:var(--fg); background:var(--bg); }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:14px 24px; display:flex; align-items:center; gap:16px; }
+  header h1 { font-size:18px; margin:0; }
+  header a { color:inherit; text-decoration:none; }
+  header .path { color:var(--muted); font-size:13px; font-family:ui-monospace, monospace; }
+  main { max-width:1100px; margin:24px auto; padding:0 24px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); background:#fafbfc; }
+  td.mono, .mono { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px; word-break:break-all; }
+  pre { margin:4px 0 0; font-size:12px; white-space:pre-wrap; color:#344054; }
+  details summary { cursor:pointer; color:var(--muted); font-size:13px; }
+  .btn { display:inline-block; border:1px solid var(--line); background:#fff; color:var(--fg); padding:6px 12px; border-radius:6px; font-size:14px; cursor:pointer; text-decoration:none; }
+  .btn:hover { border-color:#c5cad3; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn.danger { color:var(--bad); }
+  .btn.small { padding:3px 8px; font-size:13px; }
+  .actions { white-space:nowrap; }
+  .actions form { display:inline; }
+  .flash { padding:10px 14px; border-radius:6px; margin-bottom:16px; }
+  .flash.ok { background:#ebfbee; color:var(--good); }
+  .flash.error { background:#fff5f5; color:var(--bad); }
+  label { display:block; font-weight:600; margin:18px 0 6px; }
+  .hint { font-weight:400; color:var(--muted); font-size:13px; }
+  input[type=text], textarea { width:100%; padding:8px 10px; border:1px solid #d0d5dd; border-radius:6px; font:13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background:#fff; }
+  textarea { min-height:140px; resize:vertical; }
+  .toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .muted { color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="{{ url_for('index') }}">Pomerium routes</a></h1>
+  <span class="path">{{ config_path }}</span>
+</header>
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block body %}{% endblock %}
+</main>
+</body>
+</html>
