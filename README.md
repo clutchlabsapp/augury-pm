@@ -1,13 +1,14 @@
-# Pomerium route editor
+# Augury, a route editor for Pomerium
 
 A small web page for adding, editing, reordering and deleting the `routes:`
-in a Pomerium Core `config.yaml`. Nothing else in the file is touched.
+in a Pomerium Core `config.yaml`. Nothing else in the file is touched. Be sure
+to set up authentication in Pomerium before trying to use Augury.
 
 ## Setup
 
-1. Put this folder next to your compose file as `route-editor/`, and your
+1. Put this folder next to your compose file as `augury-pm/`, and your
    Pomerium `config.yaml` inside a folder called `pomerium/`.
-2. Use the included `docker-compose.yml` (or copy the `route-editor` service
+2. Use the included `docker-compose.yml` (or copy the `augury-pm` service
    into yours).
 3. Add a route for the editor itself to `config.yaml` by hand, limited to
    admins, for example:
@@ -15,7 +16,7 @@ in a Pomerium Core `config.yaml`. Nothing else in the file is touched.
    ```yaml
    routes:
      - from: https://routes.example.com
-       to: http://route-editor:8080
+       to: http://augury-pm:8080
        policy:
          allow:
            or:

@@ -9,8 +9,8 @@ services:
       - ./pomerium:/pomerium:ro
       - pomerium-data:/data
 
-  route-editor:
-    build: ./route-editor
+  augury-pm:
+    image: clutchlabs/augury-pm:latest
     restart: unless-stopped
     # No "ports:" on purpose. Reach it only through Pomerium.
     volumes:
