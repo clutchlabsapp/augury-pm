@@ -105,19 +105,16 @@ def save(data, expected_hash):
         YAML(typ="safe").load(text)  # make sure what we write reads back
 
         _backup(raw)
-        tmp = CONFIG_PATH + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            f.write(text)
+        # Write into the existing file (not a new one swapped in) so that
+        # Pomerium's file watcher sees the change and reloads.
+        data_bytes = text.encode("utf-8")
+        mode = "r+b" if os.path.exists(CONFIG_PATH) else "wb"
+        with open(CONFIG_PATH, mode) as f:
+            f.seek(0)
+            f.write(data_bytes)
+            f.truncate()
             f.flush()
             os.fsync(f.fileno())
-        if raw:
-            try:
-                shutil.copymode(CONFIG_PATH, tmp)
-                st = os.stat(CONFIG_PATH)
-                os.chown(tmp, st.st_uid, st.st_gid)
-            except OSError:
-                pass
-        os.replace(tmp, CONFIG_PATH)
 
 
 # ---------- turning form input into a route ----------
