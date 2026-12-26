@@ -37,7 +37,15 @@ to set up authentication in Pomerium before trying to use Augury.
   swapping it in, which doesn't work when only the single file is shared.
 - **Don't give the editor a public port.** Anyone who can reach it can change
   your routes. Keep it reachable only through Pomerium with an admin-only policy.
-- If you break or delete the editor's own route, fix it by hand in `config.yaml`.
+- Manage Augury's own route directly in `config.yaml`. Augury hides and locks
+  any route named `augury-pm` or targeting the upstream hostname `augury-pm`
+  (including in a list). For custom deployments, set `SELF_ROUTE_NAME` and
+  `SELF_UPSTREAM_HOST` on the editor container to match your route name and
+  upstream hostname (without scheme or port). Verify the route is hidden.
+  The editor still parses the full file to preserve hidden routes. Route numbers
+  reflect file positions and moves cannot cross a hidden route.
+- This guard does not detect other DNS aliases, IPs or overlapping policies.
+  Keep editor access restricted to trusted proxy administrators.
 - Pomerium picks up changes to its config file on its own. If a change doesn't
   take effect, restart the Pomerium container.
 

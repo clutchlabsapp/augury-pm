@@ -24,6 +24,9 @@ BACKUP_DIR = os.environ.get(
 )
 KEEP_BACKUPS = int(os.environ.get("KEEP_BACKUPS", "20"))
 
+SELF_ROUTE_NAME = os.environ.get("SELF_ROUTE_NAME") or "augury-pm"
+SELF_UPSTREAM_HOST = (os.environ.get("SELF_UPSTREAM_HOST") or "augury-pm").lower().rstrip(".")
+
 FROM_SCHEMES = {"https", "tcp+https", "udp+https"}
 MAIN_KEYS = ("from", "to", "policy")
 
@@ -198,6 +201,30 @@ def route_to_form(route):
     }
 
 
+def is_self_route(route):
+    """Identify the editor without trusting request headers or route positions."""
+    if not isinstance(route, dict):
+        return False
+    if route.get("name") == SELF_ROUTE_NAME:
+        return True
+    targets = route.get("to", [])
+    for target in targets if isinstance(targets, list) else [targets]:
+        if not isinstance(target, str):
+            continue
+        try:
+            host = urlparse(target).hostname
+        except ValueError:
+            continue
+        if host and host.lower().rstrip(".") == SELF_UPSTREAM_HOST:
+            return True
+    return False
+
+
+def _require_editable(routes, i):
+    if not 0 <= i < len(routes) or is_self_route(routes[i]):
+        abort(404)
+
+
 # ---------- pages ----------
 
 def _check_token():
@@ -212,8 +239,9 @@ def _save_or_flash(data, h):
     except Conflict:
         flash("The config file was changed by someone else while you were working. "
               "Nothing was saved; please redo your change.", "error")
-    except Exception as e:  # noqa: BLE001
-        flash(f"Could not save: {e}", "error")
+    except Exception as e:
+        app.logger.error("Could not save configuration (%s)", type(e).__name__)
+        flash("Could not save. Check the server logs.", "error")
     return False
 
 
@@ -226,12 +254,17 @@ def _globals():
 def index():
     try:
         data, h = load()
-    except Exception as e:  # noqa: BLE001
-        return render_template("index.html", routes=[], h="", load_error=str(e))
+    except Exception as e:
+        app.logger.error("Could not read configuration (%s)", type(e).__name__)
+        return render_template("index.html", routes=[], h="", load_error="Check the server logs.")
     rows = []
-    for i, r in enumerate(data["routes"]):
+    routes = data["routes"]
+    editable = {i for i, route in enumerate(routes) if not is_self_route(route)}
+    for i, r in enumerate(routes):
+        if i not in editable:
+            continue
         f = route_to_form(r) if isinstance(r, dict) else {"from": str(r), "to": "", "policy": "", "extra": ""}
-        rows.append({"i": i, **f})
+        rows.append({"i": i, "can_up": i - 1 in editable, "can_down": i + 1 in editable, **f})
     return render_template("index.html", routes=rows, h=h, load_error=None)
 
 
@@ -240,9 +273,8 @@ def index():
 def edit(i=None):
     data, h = load()
     routes = data["routes"]
-    if i is not None and not (0 <= i < len(routes)):
-        flash("That route no longer exists.", "error")
-        return redirect(url_for("index"))
+    if i is not None:
+        _require_editable(routes, i)
 
     if request.method == "GET":
         form = route_to_form(routes[i]) if i is not None else {"from": "", "to": "", "policy": "", "extra": ""}
@@ -252,6 +284,8 @@ def edit(i=None):
     form = {k: request.form.get(k, "") for k in ("from", "to", "policy", "extra")}
     posted_hash = request.form.get("h", "")
     route, errors = build_route(request.form)
+    if is_self_route(route):
+        errors.append("Augury routes must be managed directly in config.yaml.")
     if errors:
         return render_template("edit.html", i=i, form=form, h=posted_hash, errors=errors), 400
 
@@ -269,11 +303,11 @@ def delete(i):
     _check_token()
     data, _ = load()
     routes = data["routes"]
-    if 0 <= i < len(routes):
-        name = routes[i].get("from", "") if isinstance(routes[i], dict) else ""
-        del routes[i]
-        if _save_or_flash(data, request.form.get("h", "")):
-            flash(f"Deleted route {name}", "ok")
+    _require_editable(routes, i)
+    name = routes[i].get("from", "") if isinstance(routes[i], dict) else ""
+    del routes[i]
+    if _save_or_flash(data, request.form.get("h", "")):
+        flash(f"Deleted route {name}", "ok")
     return redirect(url_for("index"))
 
 
@@ -283,9 +317,10 @@ def move(i, direction):
     data, _ = load()
     routes = data["routes"]
     j = i - 1 if direction == "up" else i + 1
-    if 0 <= i < len(routes) and 0 <= j < len(routes):
-        routes[i], routes[j] = routes[j], routes[i]
-        _save_or_flash(data, request.form.get("h", ""))
+    _require_editable(routes, i)
+    _require_editable(routes, j)
+    routes[i], routes[j] = routes[j], routes[i]
+    _save_or_flash(data, request.form.get("h", ""))
     return redirect(url_for("index"))
 
 

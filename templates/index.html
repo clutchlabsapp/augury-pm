@@ -4,7 +4,7 @@
   <div class="flash error">Could not read the config file: {{ load_error }}</div>
 {% else %}
 <div class="toolbar">
-  <span class="muted">{{ routes|length }} route{{ '' if routes|length == 1 else 's' }} — checked top to bottom; the first match wins.</span>
+  <span class="muted">{{ routes|length }} editable route{{ '' if routes|length == 1 else 's' }} — checked top to bottom; the first match wins.</span>
   <a class="btn primary" href="{{ url_for('edit') }}">+ Add route</a>
 </div>
 <table>
@@ -23,11 +23,11 @@
         <a class="btn small" href="{{ url_for('edit', i=r.i) }}">Edit</a>
         <form method="post" action="{{ url_for('move', i=r.i, direction='up') }}">
           <input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="h" value="{{ h }}">
-          <button class="btn small" {{ 'disabled' if loop.first }} title="Move up">↑</button>
+          <button class="btn small" {{ 'disabled' if not r.can_up }} title="Move up">↑</button>
         </form>
         <form method="post" action="{{ url_for('move', i=r.i, direction='down') }}">
           <input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="h" value="{{ h }}">
-          <button class="btn small" {{ 'disabled' if loop.last }} title="Move down">↓</button>
+          <button class="btn small" {{ 'disabled' if not r.can_down }} title="Move down">↓</button>
         </form>
         <form method="post" action="{{ url_for('delete', i=r.i) }}" onsubmit="return confirm('Delete route {{ r['from'] }}?')">
           <input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="h" value="{{ h }}">
