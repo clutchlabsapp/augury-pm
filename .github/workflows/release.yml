@@ -24,7 +24,7 @@ jobs:
       - id: meta
         uses: docker/metadata-action@v6
         with:
-          images: clutchlabs/augury-pm
+          images: clutchlabsapp/augury-pm
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
